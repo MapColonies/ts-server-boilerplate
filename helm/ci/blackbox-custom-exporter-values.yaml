@@ -1,0 +1,14 @@
+# Probe through the chart's own exporter, for checks the central http_2xx module cannot do.
+blackbox:
+  enabled: true
+  module: boilerplate_liveness
+  customExporter:
+    enabled: true
+    rules:
+      validStatusCodes: [200]
+      bodyRegexMatch:
+        - '"status":\s*"ok"'
+    podLabels:
+      mapcolonies.io/owner: common
+  alerts:
+    enabled: true

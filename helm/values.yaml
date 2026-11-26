@@ -12,6 +12,17 @@ mclabels:
   prometheus:
     enabled: true
 
+# Probe and alert on this service's availability. See the README's "Blackbox probing" section.
+blackbox:
+  enabled: false
+  target:
+    host: ''
+    path: /liveness
+  customExporter:
+    enabled: false
+  alerts:
+    enabled: false
+
 enabled: true
 replicaCount: 1
 revisionHistoryLimit: 5  # Amount of revisions we keep
