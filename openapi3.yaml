@@ -69,6 +69,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/error'
+        415:
+          description: Unsupported Media Type
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/error'
 security:
   - {}
 components:
@@ -88,7 +94,7 @@ components:
         - description
       properties:
         id:
-          type: number
+          type: integer
           format: int64
         name:
           type: string

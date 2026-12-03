@@ -154,6 +154,15 @@ export interface operations {
           'application/json': components['schemas']['error'];
         };
       };
+      /** @description Unsupported Media Type */
+      415: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['error'];
+        };
+      };
     };
   };
 }
