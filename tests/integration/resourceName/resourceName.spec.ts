@@ -55,9 +55,21 @@ describe('resourceName', function () {
   });
 
   describe('Bad Path', function () {
-    // All requests with status code of 400
-    it('should in theory test 400 status code', function () {
-      expect(true).toBe(true);
+    it.each([
+      ['above', Number.MAX_SAFE_INTEGER + 1],
+      ['below', Number.MIN_SAFE_INTEGER - 1],
+    ])('should return 400 status code when the id is %s the safe integer range', async function (_, id) {
+      const response = await requestSender.createResource({
+        requestBody: {
+          description: 'aaa',
+          id,
+          name: 'aaa',
+        },
+      });
+
+      expect(response).toSatisfyApiSpec();
+      expect(response.status).toBe(httpStatusCodes.BAD_REQUEST);
+      expect(response.body).toHaveProperty('message', expect.stringContaining('request/body/id must be'));
     });
   });
 
