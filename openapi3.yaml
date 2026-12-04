@@ -96,6 +96,9 @@ components:
         id:
           type: integer
           format: int64
+          # JavaScript numbers lose precision past 2^53, so the server cannot enforce the full int64 range.
+          minimum: -9007199254740991
+          maximum: 9007199254740991
         name:
           type: string
         description:
