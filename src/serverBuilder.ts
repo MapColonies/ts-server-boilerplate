@@ -1,4 +1,5 @@
 import express, { json, Router } from 'express';
+import httpStatusCodes from 'http-status-codes';
 import compression from 'compression';
 import { OpenapiViewerRouter } from '@map-colonies/openapi-express-viewer';
 import { getErrorHandlerMiddleware } from '@map-colonies/error-express-handler';
@@ -28,6 +29,10 @@ export class ServerBuilder {
   }
 
   public build(): express.Application {
+    // terminus answers only the exact URL '/liveness'; a query string (e.g. ?token=) falls through to here
+    this.serverInstance.get('/liveness', (req, res) => {
+      res.sendStatus(httpStatusCodes.OK);
+    });
     this.registerPreRoutesMiddleware();
     this.buildRoutes();
     this.registerPostRoutesMiddleware();
