@@ -29,5 +29,6 @@ describe('liveness', function () {
     const response = await agent(app).get(path);
 
     expect(response.status).toBe(httpStatusCodes.OK);
+    expect(response.body).toEqual({ status: 'ok' });
   });
 });

@@ -3,7 +3,7 @@ import 'reflect-metadata';
 import { createServer } from 'node:http';
 import { createTerminus } from '@godaddy/terminus';
 import type { Logger } from '@map-colonies/js-logger';
-import { SERVICES } from '@common/constants';
+import { LIVENESS_PATH, SERVICES } from '@common/constants';
 import type { ConfigType } from '@common/config';
 import { getApp } from './app';
 
@@ -13,7 +13,7 @@ void getApp()
     const config = container.resolve<ConfigType>(SERVICES.CONFIG);
     const port = config.get('server.port');
     const stubHealthCheck = async (): Promise<void> => Promise.resolve();
-    const server = createTerminus(createServer(app), { healthChecks: { '/liveness': stubHealthCheck }, onSignal: container.resolve('onSignal') });
+    const server = createTerminus(createServer(app), { healthChecks: { [LIVENESS_PATH]: stubHealthCheck }, onSignal: container.resolve('onSignal') });
 
     server.listen(port, () => {
       logger.info(`app started on port ${port}`);

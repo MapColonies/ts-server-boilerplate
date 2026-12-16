@@ -10,7 +10,7 @@ import { httpLogger } from '@map-colonies/express-access-log-middleware';
 import { collectMetricsExpressMiddleware } from '@map-colonies/prometheus';
 import { Registry } from 'prom-client';
 import type { ConfigType } from '@common/config';
-import { SERVICES } from '@common/constants';
+import { LIVENESS_PATH, SERVICES } from '@common/constants';
 import { RESOURCE_NAME_ROUTER_SYMBOL } from './resourceName/routes/resourceNameRouter';
 import { ANOTHER_RESOURCE_ROUTER_SYMBOL } from './anotherResource/routes/anotherResourceRouter';
 
@@ -29,9 +29,9 @@ export class ServerBuilder {
   }
 
   public build(): express.Application {
-    // terminus answers only the exact URL '/liveness'; a query string (e.g. ?token=) falls through to here
-    this.serverInstance.get('/liveness', (req, res) => {
-      res.sendStatus(httpStatusCodes.OK);
+    // terminus matches only the exact URL, so a query string or trailing slash lands here
+    this.serverInstance.get(LIVENESS_PATH, (req, res) => {
+      res.status(httpStatusCodes.OK).json({ status: 'ok' });
     });
     this.registerPreRoutesMiddleware();
     this.buildRoutes();
