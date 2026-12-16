@@ -97,6 +97,43 @@ jobs:
           name: Test Reporters Node-${{ matrix.node }}
           path: reports/**
 
+  api-fuzz:
+    name: Fuzz the API against its OpenAPI spec
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out TS Project Git repository
+        uses: actions/checkout@v7
+
+      - name: Init Nodejs
+        uses: MapColonies/shared-workflows/actions/init-npm@init-npm-v1
+
+      - name: Build and start the service
+        run: |
+          npm run build
+          cd dist
+          CONFIG_OFFLINE_MODE=true SERVER_PORT=8080 nohup node --import ./instrumentation.mjs ./index.js > ../service.log 2>&1 &
+          curl --retry 30 --retry-delay 1 --retry-all-errors -sf -o /dev/null http://127.0.0.1:8080/liveness
+
+      - name: Run Schemathesis
+        # The image runs as uid 1000, not the runner's user, so it needs a world-writable report dir.
+        run: >
+          mkdir -m 777 reports &&
+          docker run --rm --network host -v "$PWD:/repo:ro" -v "$PWD/reports:/reports"
+          schemathesis/schemathesis:v4.34.4@sha256:1d25affc81d9ba08d6a6720ec645d6b95722b510d6ca69ff4395ef146d3270fe
+          run /repo/openapi3.yaml --url http://127.0.0.1:8080
+          --exclude-checks unsupported_method
+          --report junit --report-dir /reports
+
+      - name: Service log
+        if: failure()
+        run: cat service.log
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: Schemathesis report
+          path: reports/**
+
   build_docker_image:
     runs-on: ubuntu-latest
     steps:
