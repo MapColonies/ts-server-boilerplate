@@ -1,4 +1,5 @@
 import express, { json, Router } from 'express';
+import httpStatusCodes from 'http-status-codes';
 import compression from 'compression';
 import { OpenapiViewerRouter } from '@map-colonies/openapi-express-viewer';
 import { getErrorHandlerMiddleware } from '@map-colonies/error-express-handler';
@@ -9,7 +10,7 @@ import { httpLogger } from '@map-colonies/express-access-log-middleware';
 import { collectMetricsExpressMiddleware } from '@map-colonies/prometheus';
 import { Registry } from 'prom-client';
 import type { ConfigType } from '@common/config';
-import { SERVICES } from '@common/constants';
+import { LIVENESS_PATH, SERVICES } from '@common/constants';
 import { RESOURCE_NAME_ROUTER_SYMBOL } from './resourceName/routes/resourceNameRouter';
 import { ANOTHER_RESOURCE_ROUTER_SYMBOL } from './anotherResource/routes/anotherResourceRouter';
 
@@ -28,6 +29,10 @@ export class ServerBuilder {
   }
 
   public build(): express.Application {
+    // terminus matches only the exact URL, so a query string or trailing slash lands here
+    this.serverInstance.get(LIVENESS_PATH, (req, res) => {
+      res.status(httpStatusCodes.OK).json({ status: 'ok' });
+    });
     this.registerPreRoutesMiddleware();
     this.buildRoutes();
     this.registerPostRoutesMiddleware();
