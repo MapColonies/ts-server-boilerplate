@@ -12,6 +12,10 @@ metadata:
     component: {{ $chartName }}
     release: {{ $releaseName }}
     {{- include "ts-server-boilerplate.labels" . | nindent 4 }}
+  {{- with include "blackbox-lib.serviceAnnotations" . }}
+  annotations:
+    {{- . | nindent 4 }}
+  {{- end }}
 spec:
   {{- if eq $cloudProviderFlavor "minikube" }}
   type: NodePort

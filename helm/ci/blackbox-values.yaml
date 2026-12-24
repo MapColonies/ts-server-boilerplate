@@ -1,0 +1,13 @@
+# Probe the Route through the central exporter, with every alert rule on.
+blackbox:
+  enabled: true
+  target:
+    host: ts-server-boilerplate.apps.example.com
+  alerts:
+    enabled: true
+    rules:
+      latency:
+        enabled: true
+        maxSeconds: 0.5
+      sslExpiry:
+        enabled: true

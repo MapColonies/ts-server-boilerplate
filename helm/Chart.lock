@@ -2,5 +2,11 @@ dependencies:
 - name: mclabels
   repository: oci://acrarolibotnonprod.azurecr.io/helm/infra
   version: 1.0.1
-digest: sha256:a97237cd8966ab9d4f8c0b8dda2ad110fbff5d485da868124fdce2a5dbbfa208
-generated: "2025-09-10T14:59:42.14992671+03:00"
+- name: blackbox-lib
+  repository: oci://acrarolibotnonprod.azurecr.io/helm/common
+  version: 0.3.0
+- name: blackbox-exporter
+  repository: oci://acrarolibotnonprod.azurecr.io/helm/common
+  version: 0.1.0
+digest: sha256:cb52f1daa24b6e74e950b169f7e0cd9a8e97ee9bd04476dd6514a927511f8240
+generated: "2026-12-23T10:16:12.971714118+02:00"

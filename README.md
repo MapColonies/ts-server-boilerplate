@@ -61,6 +61,51 @@ When in development you should use the command `npm run start:dev`. The main ben
 ## API
 Checkout the OpenAPI spec [here](/openapi3.yaml)
 
+## Helm chart
+
+The service's chart is in [helm](/helm).
+
+### Blackbox probing
+
+The chart can probe the service from the central Prometheus and alert in Grafana when it is down, slow, or its
+certificate is about to expire. It uses [blackbox-lib](https://github.com/MapColonies/helm-charts-new/tree/master/charts/blackbox-lib)
+and, optionally, [blackbox-exporter](https://github.com/MapColonies/helm-charts-new/tree/master/charts/blackbox-exporter).
+It is off by default, and the default render is the same as without it. `blackbox.customExporter.enabled`
+needs `blackbox.enabled: true`. It still deploys the exporter when the chart's own `enabled` is `false`.
+
+```yaml
+blackbox:
+  enabled: true            # probe /liveness on the Service through the central exporter
+  target:
+    host: my-service.apps.example.com   # optional: probe the Route instead of the Service
+  alerts:
+    enabled: true          # availability is on; latency and sslExpiry are opt-in
+    rules:
+      latency:
+        enabled: true
+        maxSeconds: 0.5
+      sslExpiry:
+        enabled: true      # needs an HTTPS target, such as the Route in target.host
+```
+
+- `blackbox.enabled` adds `prometheus.io/probe*` annotations to the Service. The central Prometheus discovers it and probes it.
+- `blackbox.alerts.enabled` renders the ConfigMap `<release>-<chart>-blackbox-alerts`, labeled
+  `mapcolonies.io/grafana-alerts: "true"`, with alert rules for the team in `mclabels.owner`. Grafana only loads it
+  from namespaces in its alerts sidecar `searchNamespace`, and the team needs its own contact point there, or the
+  alerts go to the default receiver.
+- To remove the alerts, first deploy with every rule disabled, then remove `blackbox.alerts`. Grafana keeps
+  provisioned rules that only disappear from the ConfigMap.
+- For status code, body regex or header checks, set `blackbox.module` and `blackbox.customExporter.enabled: true`.
+  This deploys an exporter next to the service. It leaves the UID to OpenShift's `restricted` SCC
+  (`runAsNonRoot` without `runAsUser`), so on plain Kubernetes its pod fails with `CreateContainerConfigError`.
+  The subchart reads only its own values and `global`. Set `mapcolonies.io/owner` in
+  `blackbox.customExporter.podLabels`, and the registry, pull secret and environment under `global.cloudProvider` and
+  `global.mclabels`: the chart-level `cloudProvider` and `mclabels` don't reach it.
+
+Full examples: [blackbox-values.yaml](/helm/ci/blackbox-values.yaml) (central exporter) and
+[blackbox-custom-exporter-values.yaml](/helm/ci/blackbox-custom-exporter-values.yaml) (own exporter). All keys
+are in the two charts' READMEs.
+
 ## Installation
 
 Install deps with npm

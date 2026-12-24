@@ -1,0 +1,6 @@
+{{- if and .Values.blackbox.customExporter.enabled (not .Values.blackbox.enabled) }}
+{{- fail "blackbox.customExporter.enabled needs blackbox.enabled: true" }}
+{{- end }}
+{{- if .Values.enabled }}
+{{- include "blackbox-lib.grafanaAlertsConfigMap" (dict "ctx" . "service" (include "ts-server-boilerplate.fullname" .)) }}
+{{- end }}
