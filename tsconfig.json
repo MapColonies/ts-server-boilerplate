@@ -6,8 +6,7 @@
       "@tests/*": ["./tests/*"],
       "@common/*": ["./src/common/*"],
       "@openapi": ["./src/openapi"]
-    },
-    "types": ["node", "lodash"]
+    }
   },
   "include": ["src", "tests"],
   "exclude": ["node_modules", "dist"]

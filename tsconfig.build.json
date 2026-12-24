@@ -1,7 +1,4 @@
 {
-  "extends": "./tsconfig.json",
-  "compilerOptions": {
-    "rootDir": "./src"
-  },
+  "extends": ["./tsconfig.json", "@map-colonies/tsconfig/tsconfig-build"],
   "exclude": ["tests"]
 }
