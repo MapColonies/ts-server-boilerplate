@@ -70,8 +70,8 @@ The service's chart is in [helm](/helm).
 The chart can probe the service from the central Prometheus and alert in Grafana when it is down, slow, or its
 certificate is about to expire. It uses [blackbox-lib](https://github.com/MapColonies/helm-charts-new/tree/master/charts/blackbox-lib)
 and, optionally, [blackbox-exporter](https://github.com/MapColonies/helm-charts-new/tree/master/charts/blackbox-exporter).
-It is off by default, and the default render is the same as without it. `blackbox.customExporter.enabled` is a separate
-switch: it deploys the exporter even when `blackbox.enabled` or the chart's own `enabled` is `false`.
+It is off by default, and the default render is the same as without it. `blackbox.customExporter.enabled`
+needs `blackbox.enabled: true`. It still deploys the exporter when the chart's own `enabled` is `false`.
 
 ```yaml
 blackbox:

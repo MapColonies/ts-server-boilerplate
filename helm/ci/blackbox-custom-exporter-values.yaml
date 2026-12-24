@@ -1,4 +1,7 @@
 # Probe through the chart's own exporter, for checks the central http_2xx module cannot do.
+global:
+  mclabels:
+    environment: development
 blackbox:
   enabled: true
   module: boilerplate_liveness
