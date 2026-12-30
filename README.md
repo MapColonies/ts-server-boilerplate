@@ -95,7 +95,8 @@ blackbox:
   alerts go to the default receiver.
 - To remove the alerts, first deploy with every rule disabled, then remove `blackbox.alerts`. Grafana keeps
   provisioned rules that only disappear from the ConfigMap.
-- To check the status code or body, or to send request headers, deploy an exporter next to the service:
+- To check the status code or body, or to send request headers (`rules.headers`), deploy an exporter next to the
+  service. Header values are stored in plain text in a ConfigMap, so never put a token there.
 
   ```yaml
   global:
@@ -116,8 +117,9 @@ blackbox:
       enabled: true
   ```
 
-  The exporter reads only `blackbox` and `global`, not the chart-level `mclabels` and `cloudProvider`. Set its
-  registry and pull secret under `global.cloudProvider`. It leaves the UID to OpenShift's `restricted` SCC
+  Set `mapcolonies.io/owner` in `podLabels` and `global.mclabels.environment`: gatekeeper rejects the exporter pod
+  without them in enforced namespaces. The exporter reads only `blackbox` and `global`, not the chart-level `mclabels`
+  and `cloudProvider`, so its registry and pull secret go under `global.cloudProvider`. It leaves the UID to OpenShift's `restricted` SCC
   (`runAsNonRoot` without `runAsUser`), so on plain Kubernetes its pod fails with `CreateContainerConfigError`.
 
 All keys are documented in the READMEs of [blackbox-lib](https://github.com/MapColonies/helm-charts-new/blob/master/charts/blackbox-lib/README.md)
