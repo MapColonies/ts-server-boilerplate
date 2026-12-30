@@ -1,3 +1,0 @@
-# Blackbox off (default): renders the same as a chart without it.
-blackbox:
-  enabled: false
