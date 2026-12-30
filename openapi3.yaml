@@ -69,6 +69,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/error'
+        415:
+          description: Unsupported Media Type
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/error'
 security:
   - {}
 components:
@@ -88,8 +94,11 @@ components:
         - description
       properties:
         id:
-          type: number
+          type: integer
           format: int64
+          # JavaScript numbers lose precision past 2^53, so the server cannot enforce the full int64 range.
+          minimum: -9007199254740991
+          maximum: 9007199254740991
         name:
           type: string
         description:
