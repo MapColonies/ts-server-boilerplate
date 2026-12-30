@@ -95,16 +95,36 @@ blackbox:
   alerts go to the default receiver.
 - To remove the alerts, first deploy with every rule disabled, then remove `blackbox.alerts`. Grafana keeps
   provisioned rules that only disappear from the ConfigMap.
-- For status code, body regex or header checks, set `blackbox.module` and `blackbox.customExporter.enabled: true`.
-  This deploys an exporter next to the service. It leaves the UID to OpenShift's `restricted` SCC
-  (`runAsNonRoot` without `runAsUser`), so on plain Kubernetes its pod fails with `CreateContainerConfigError`.
-  The subchart reads only its own values and `global`. Set `mapcolonies.io/owner` in
-  `blackbox.customExporter.podLabels`, and the registry, pull secret and environment under `global.cloudProvider` and
-  `global.mclabels`: the chart-level `cloudProvider` and `mclabels` don't reach it.
+- To check the status code or body, or to send request headers (`rules.headers`), deploy an exporter next to the
+  service. Header values are stored in plain text in a ConfigMap, so never put a token there.
 
-Full examples: [blackbox-values.yaml](/helm/ci/blackbox-values.yaml) (central exporter) and
-[blackbox-custom-exporter-values.yaml](/helm/ci/blackbox-custom-exporter-values.yaml) (own exporter). All keys
-are in the two charts' READMEs.
+  ```yaml
+  global:
+    mclabels:
+      environment: development # usually comes from the site values
+  blackbox:
+    enabled: true
+    module: my_service_liveness # a name for this set of rules
+    customExporter:
+      enabled: true
+      rules:
+        validStatusCodes: [200]
+        bodyRegexMatch:
+          - '"status":\s*"ok"'
+      podLabels:
+        mapcolonies.io/owner: common # your team
+    alerts:
+      enabled: true
+  ```
+
+  Set `mapcolonies.io/owner` in `podLabels` and `global.mclabels.environment`: gatekeeper rejects the exporter pod
+  without them in enforced namespaces. The exporter reads only `blackbox` and `global`, not the chart-level `mclabels`
+  and `cloudProvider`, so its registry and pull secret go under `global.cloudProvider`. It leaves the UID to
+  OpenShift's `restricted` SCC (`runAsNonRoot` without `runAsUser`), so on plain Kubernetes its pod fails with
+  `CreateContainerConfigError`.
+
+All keys are documented in the READMEs of [blackbox-lib](https://github.com/MapColonies/helm-charts-new/blob/master/charts/blackbox-lib/README.md)
+and [blackbox-exporter](https://github.com/MapColonies/helm-charts-new/blob/master/charts/blackbox-exporter/README.md).
 
 ## Installation
 
